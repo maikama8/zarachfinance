@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zaracfinance/services/database_helper.dart';
 import 'package:zaracfinance/models/payment_history.dart';
 import 'package:intl/intl.dart';
+import '../widgets/steel_theme.dart';
 
 class PaymentHistoryScreen extends StatefulWidget {
   const PaymentHistoryScreen({Key? key}) : super(key: key);
@@ -47,11 +48,11 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
   Color _getStatusColor(TransactionStatus status) {
     switch (status) {
       case TransactionStatus.success:
-        return Colors.green;
+        return Steel.ok;
       case TransactionStatus.failed:
-        return Colors.red;
+        return Steel.error;
       case TransactionStatus.pending:
-        return Colors.orange;
+        return Steel.paper;
     }
   }
 
@@ -109,14 +110,14 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                       Icon(
                         Icons.history,
                         size: 64,
-                        color: Colors.grey[400],
+                        color: Steel.dim,
                       ),
                       const SizedBox(height: 16),
                       Text(
                         'No payment history',
                         style: TextStyle(
                           fontSize: 18,
-                          color: Colors.grey[600],
+                          color: Steel.muted,
                         ),
                       ),
                     ],
@@ -156,7 +157,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                               Text(
                                 _formatPaymentMethod(payment.method),
                                 style: TextStyle(
-                                  color: Colors.grey[600],
+                                  color: Steel.muted,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -164,7 +165,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                 dateFormat.format(payment.timestamp),
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey[500],
+                                  color: Steel.dim,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -172,7 +173,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                                 'ID: ${payment.transactionId}',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: Colors.grey[400],
+                                  color: Steel.dim,
                                   fontFamily: 'monospace',
                                 ),
                               ),

@@ -4,6 +4,7 @@ import '../models/payment_schedule.dart';
 import '../models/payment_history.dart';
 import '../services/database_helper.dart';
 import '../services/payment_service.dart';
+import '../widgets/steel_theme.dart';
 
 /// Screen to display payment schedule and history
 class PaymentScheduleScreen extends StatefulWidget {
@@ -97,12 +98,12 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, size: 64, color: Colors.red),
+            const Icon(Icons.error_outline, size: 64, color: Steel.error),
             const SizedBox(height: 16),
             Text(
               _errorMessage!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.red),
+              style: const TextStyle(color: Steel.error),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -119,11 +120,11 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.calendar_today, size: 64, color: Colors.grey),
+            Icon(Icons.calendar_today, size: 64, color: Steel.muted),
             SizedBox(height: 16),
             Text(
               'No payment schedule available',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+              style: TextStyle(fontSize: 16, color: Steel.muted),
             ),
           ],
         ),
@@ -157,12 +158,12 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
     if (upcomingPayments.isEmpty) {
       return Card(
         elevation: 4,
-        color: Colors.green.shade50,
+        color: Steel.panel,
         child: const Padding(
           padding: EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.green, size: 32),
+              Icon(Icons.check_circle, color: Steel.ok, size: 32),
               SizedBox(width: 16),
               Expanded(
                 child: Text(
@@ -170,7 +171,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.green,
+                    color: Steel.ok,
                   ),
                 ),
               ),
@@ -185,7 +186,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
 
     return Card(
       elevation: 4,
-      color: Colors.blue.shade50,
+      color: Steel.panel,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -193,14 +194,14 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
           children: [
             const Row(
               children: [
-                Icon(Icons.payment, color: Colors.blue, size: 28),
+                Icon(Icons.payment, color: Steel.paper, size: 28),
                 SizedBox(width: 12),
                 Text(
                   'Next Payment',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+                    color: Steel.paper,
                   ),
                 ),
               ],
@@ -214,7 +215,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                   children: [
                     const Text(
                       'Amount',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(color: Steel.muted, fontSize: 12),
                     ),
                     Text(
                       '₦${nextPayment.amount.toStringAsFixed(2)}',
@@ -230,7 +231,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                   children: [
                     const Text(
                       'Due Date',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(color: Steel.muted, fontSize: 12),
                     ),
                     Text(
                       DateFormat('MMM dd, yyyy').format(nextPayment.dueDate),
@@ -247,7 +248,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                               : 'In $daysUntilDue days',
                       style: TextStyle(
                         fontSize: 12,
-                        color: daysUntilDue <= 1 ? Colors.orange : Colors.grey,
+                        color: daysUntilDue <= 1 ? Steel.paper : Steel.muted,
                         fontWeight: daysUntilDue <= 1 ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
@@ -293,18 +294,18 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
 
     switch (schedule.status) {
       case PaymentStatus.paid:
-        statusColor = Colors.green;
+        statusColor = Steel.ok;
         statusIcon = Icons.check_circle;
         statusText = 'Paid';
         break;
       case PaymentStatus.overdue:
-        statusColor = Colors.red;
+        statusColor = Steel.error;
         statusIcon = Icons.error;
         statusText = 'Overdue';
         break;
       case PaymentStatus.pending:
       default:
-        statusColor = Colors.blue;
+        statusColor = Steel.paper;
         statusIcon = Icons.schedule;
         statusText = 'Pending';
         break;
@@ -332,7 +333,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
             if (schedule.paidDate != null)
               Text(
                 'Paid: ${DateFormat('MMM dd, yyyy').format(schedule.paidDate!)}',
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: const TextStyle(fontSize: 12, color: Steel.muted),
               ),
           ],
         ),
@@ -383,16 +384,16 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
 
     switch (transaction.status) {
       case TransactionStatus.success:
-        statusColor = Colors.green;
+        statusColor = Steel.ok;
         statusIcon = Icons.check_circle_outline;
         break;
       case TransactionStatus.failed:
-        statusColor = Colors.red;
+        statusColor = Steel.error;
         statusIcon = Icons.cancel_outlined;
         break;
       case TransactionStatus.pending:
       default:
-        statusColor = Colors.orange;
+        statusColor = Steel.paper;
         statusIcon = Icons.pending_outlined;
         break;
     }
@@ -418,7 +419,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
             ),
             Text(
               'Method: ${transaction.method}',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              style: const TextStyle(fontSize: 12, color: Steel.muted),
             ),
           ],
         ),

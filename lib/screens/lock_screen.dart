@@ -5,6 +5,7 @@ import '../services/database_helper.dart';
 import '../services/policy_manager.dart';
 import '../models/payment_schedule.dart';
 import '../platform_channels/emergency_call_channel.dart';
+import '../widgets/steel_theme.dart';
 
 /// Full-screen lock screen displayed when device is locked due to missed payment
 /// Prevents user from accessing device until payment is made
@@ -110,7 +111,7 @@ class _LockScreenState extends State<LockScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Unable to launch emergency dialer'),
-            backgroundColor: Colors.red,
+            backgroundColor: Steel.error,
           ),
         );
       }
@@ -119,284 +120,171 @@ class _LockScreenState extends State<LockScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cleared = _remainingBalance == 0.0;
     return WillPopScope(
       // Disable back button
       onWillPop: () async => false,
       child: Scaffold(
-        backgroundColor: const Color(0xFF1A1A2E),
+        backgroundColor: Steel.ink,
         body: SafeArea(
           child: _isLoading
               ? const Center(
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: Steel.paper,
                   ),
                 )
-              : SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 40),
-                        
-                        // Lock icon
-                        const Icon(
-                          Icons.lock_outline,
-                          size: 80,
-                          color: Colors.redAccent,
-                        ),
-                        
-                        const SizedBox(height: 24),
-                        
-                        // Title
-                        const Text(
-                          'Device Locked',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        
-                        const SizedBox(height: 16),
-                        
-                        // Custom message or default payment reminder message
-                        if (_customMessage != null && _customMessage!.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.orangeAccent.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: Colors.orangeAccent,
-                                width: 2,
-                              ),
+              : Column(
+                  children: [
+                    const SteelCounterBar(mark: 'LOCKED'),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SteelLockBand(
+                              open: false,
+                              state: 'DEVICE LOCKED',
+                              chip: cleared ? 'BALANCE CLEAR' : 'NO RELEASE',
+                              note: 'This handset stays locked until the balance reaches zero.',
                             ),
-                            child: Column(
-                              children: [
-                                const Icon(
-                                  Icons.message,
-                                  color: Colors.orangeAccent,
-                                  size: 32,
+                            const SizedBox(height: 16),
+                            SteelPriceTag(
+                              device: 'THIS HANDSET',
+                              kind: 'LOCK NOTICE',
+                              balance: _remainingBalance,
+                              leftNote: 'OVERDUE ${Steel.money(_overdueAmount)}',
+                              rightNote: cleared ? 'BALANCE CLEAR' : 'PAYMENT DUE',
+                            ),
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              decoration: const BoxDecoration(
+                                border: Border.symmetric(
+                                  horizontal: BorderSide(color: Steel.line),
                                 ),
-                                const SizedBox(height: 12),
-                                const Text(
-                                  'Message from Store',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.orangeAccent,
+                              ),
+                              child: Column(
+                                children: [
+                                  SteelReceiptRow(
+                                    label: 'OVERDUE',
+                                    value: Steel.money(_overdueAmount),
+                                    valueColor: Steel.error,
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _customMessage!,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    height: 1.5,
+                                  SteelReceiptRow(
+                                    label: 'BALANCE',
+                                    value: Steel.money(_remainingBalance),
+                                    valueColor: Steel.paper,
                                   ),
-                                ),
-                              ],
-                            ),
-                          )
-                        else
-                          const Text(
-                            'Your device has been locked due to missed payment(s). Please make your payment to unlock your device.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.white70,
-                              height: 1.5,
-                            ),
-                          ),
-                        
-                        const SizedBox(height: 40),
-                        
-                        // Payment information card
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF16213E),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: Colors.redAccent.withOpacity(0.3),
-                              width: 1,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              // Overdue amount
-                              _buildPaymentRow(
-                                'Overdue Amount',
-                                _overdueAmount,
-                                Colors.redAccent,
+                                ],
                               ),
-                              
-                              const Divider(
-                                color: Colors.white24,
-                                height: 32,
-                              ),
-                              
-                              // Remaining balance
-                              _buildPaymentRow(
-                                'Total Remaining Balance',
-                                _remainingBalance,
-                                Colors.orangeAccent,
-                              ),
-                            ],
-                          ),
-                        ),
-                        
-                        const SizedBox(height: 40),
-                        
-                        // Pay Now button
-                        ElevatedButton(
-                          onPressed: _navigateToPayment,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
                             ),
-                            elevation: 4,
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.payment, size: 24),
-                              SizedBox(width: 12),
+                            const SizedBox(height: 14),
+                            SteelReleaseBlock(
+                              cleared: cleared,
+                              code: '',
+                              withheldNote: 'The release code stays empty while a balance remains.',
+                              clearedNote: 'Balance is zero. Enter the release code from the shop.',
+                            ),
+                            if (_customMessage != null && _customMessage!.isNotEmpty) ...[
+                              const SizedBox(height: 14),
                               Text(
-                                'Pay Now',
+                                'Message from the store',
                                 style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
+                                  fontFamily: Steel.fontFamily,
+                                  color: Steel.paper,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11,
+                                  letterSpacing: 1.1,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        
-                        const SizedBox(height: 16),
-                        
-                        // Emergency Call button
-                        OutlinedButton(
-                          onPressed: _makeEmergencyCall,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.redAccent,
-                            side: const BorderSide(color: Colors.redAccent, width: 2),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.phone, size: 24),
-                              SizedBox(width: 12),
+                              const SizedBox(height: 6),
                               Text(
-                                'Emergency Call',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
+                                _customMessage!,
+                                style: const TextStyle(
+                                  fontFamily: Steel.fontFamily,
+                                  color: Steel.text,
+                                  height: 1.45,
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                        
-                        const SizedBox(height: 40),
-                        
-                        // Store contact information
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF16213E),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Store Contact Information',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                            const SizedBox(height: 18),
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Steel.panel,
+                                borderRadius: BorderRadius.circular(3),
+                                border: Border.all(color: Steel.line),
                               ),
-                              
-                              const SizedBox(height: 16),
-                              
-                              // Phone
-                              _buildContactRow(
-                                Icons.phone,
-                                'Phone',
-                                _storePhone,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'STORE CONTACT',
+                                    style: TextStyle(
+                                      fontFamily: Steel.fontFamily,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.3,
+                                      color: Steel.muted,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _buildContactRow(Icons.phone, 'Phone', _storePhone),
+                                  const SizedBox(height: 12),
+                                  _buildContactRow(Icons.location_on, 'Address', _storeAddress),
+                                ],
                               ),
-                              
-                              const SizedBox(height: 12),
-                              
-                              // Address
-                              _buildContactRow(
-                                Icons.location_on,
-                                'Address',
-                                _storeAddress,
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'If you have already made a payment, please wait a few minutes for verification.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: Steel.fontFamily,
+                                fontSize: 12,
+                                color: Steel.dim,
+                                height: 1.4,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        
-                        const SizedBox(height: 24),
-                        
-                        // Help text
-                        const Text(
-                          'If you have already made a payment, please wait a few minutes for verification.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white54,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                        
-                        const SizedBox(height: 40),
-                      ],
+                      ),
                     ),
-                  ),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF14160F),
+                        border: Border(top: BorderSide(color: Color(0x24EDF3DB))),
+                      ),
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: _navigateToPayment,
+                              child: const Text('PAY NOW'),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: _makeEmergencyCall,
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Steel.error,
+                                side: const BorderSide(color: Steel.error),
+                              ),
+                              child: const Text('EMERGENCY CALL'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
         ),
       ),
-    );
-  }
-
-  /// Build payment information row
-  Widget _buildPaymentRow(String label, double amount, Color color) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.white70,
-          ),
-        ),
-        Text(
-          '₦${amount.toStringAsFixed(2)}',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
-      ],
     );
   }
 
@@ -407,8 +295,8 @@ class _LockScreenState extends State<LockScreen> {
       children: [
         Icon(
           icon,
-          size: 20,
-          color: Colors.blueAccent,
+          size: 18,
+          color: Steel.paper,
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -416,18 +304,21 @@ class _LockScreenState extends State<LockScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                label,
+                label.toUpperCase(),
                 style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.white54,
+                  fontFamily: Steel.fontFamily,
+                  fontSize: 10,
+                  letterSpacing: 1.1,
+                  color: Steel.dim,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 value,
                 style: const TextStyle(
-                  fontSize: 16,
-                  color: Colors.white,
+                  fontFamily: Steel.fontFamily,
+                  fontSize: 14,
+                  color: Steel.text,
                 ),
               ),
             ],

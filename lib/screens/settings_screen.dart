@@ -5,6 +5,7 @@ import '../services/device_api_service.dart';
 import '../platform_channels/device_identifier_channel.dart';
 import 'release_code_screen.dart';
 import 'package:intl/intl.dart';
+import '../widgets/steel_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -78,8 +79,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Sync completed successfully'),
-            backgroundColor: Colors.green,
+            content: Text(
+              'Sync completed successfully',
+              style: TextStyle(
+                fontFamily: Steel.fontFamily,
+                color: Steel.onPaper,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            backgroundColor: Steel.paper,
           ),
         );
       }
@@ -87,8 +95,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Sync failed: ${e.toString()}'),
-            backgroundColor: Colors.red,
+            content: Text(
+              'Sync failed: ${e.toString()}',
+              style: const TextStyle(
+                fontFamily: Steel.fontFamily,
+                color: Steel.onPaper,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            backgroundColor: Steel.error,
           ),
         );
       }
@@ -107,8 +122,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: const Text('SETTINGS'),
       ),
       body: ListView(
         children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/grace_period_manager.dart';
+import 'steel_theme.dart';
 
 /// Banner widget to display grace period warning
 class GracePeriodBanner extends StatefulWidget {
@@ -40,10 +41,10 @@ class _GracePeriodBannerState extends State<GracePeriodBanner> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _status!.hasExpired ? Colors.red.shade100 : Colors.orange.shade100,
+        color: _status!.hasExpired ? Steel.panel : Steel.panel,
         border: Border(
           bottom: BorderSide(
-            color: _status!.hasExpired ? Colors.red : Colors.orange,
+            color: _status!.hasExpired ? Steel.error : Steel.paper,
             width: 2,
           ),
         ),
@@ -52,7 +53,7 @@ class _GracePeriodBannerState extends State<GracePeriodBanner> {
         children: [
           Icon(
             _status!.hasExpired ? Icons.error : Icons.warning,
-            color: _status!.hasExpired ? Colors.red : Colors.orange,
+            color: _status!.hasExpired ? Steel.error : Steel.paper,
             size: 24,
           ),
           const SizedBox(width: 12),
@@ -67,7 +68,7 @@ class _GracePeriodBannerState extends State<GracePeriodBanner> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: _status!.hasExpired ? Colors.red.shade900 : Colors.orange.shade900,
+                    color: _status!.hasExpired ? Steel.error : Steel.paper,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -75,7 +76,7 @@ class _GracePeriodBannerState extends State<GracePeriodBanner> {
                   _status!.getDisplayMessage(),
                   style: TextStyle(
                     fontSize: 12,
-                    color: _status!.hasExpired ? Colors.red.shade800 : Colors.orange.shade800,
+                    color: _status!.hasExpired ? Steel.error : Steel.muted,
                   ),
                 ),
               ],
@@ -85,7 +86,7 @@ class _GracePeriodBannerState extends State<GracePeriodBanner> {
             icon: const Icon(Icons.refresh),
             onPressed: _loadGracePeriodStatus,
             tooltip: 'Refresh status',
-            color: _status!.hasExpired ? Colors.red.shade900 : Colors.orange.shade900,
+            color: _status!.hasExpired ? Steel.error : Steel.paper,
           ),
         ],
       ),

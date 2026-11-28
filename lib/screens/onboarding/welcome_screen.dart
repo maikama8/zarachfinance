@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/steel_theme.dart';
 
 /// Welcome screen explaining the app purpose and financing program
 class WelcomeScreen extends StatelessWidget {
@@ -13,7 +14,11 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: Column(
+          children: [
+            const SteelCounterBar(mark: 'START'),
+            Expanded(
+              child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -25,7 +30,7 @@ class WelcomeScreen extends StatelessWidget {
               const Icon(
                 Icons.phone_android,
                 size: 100,
-                color: Colors.blue,
+                color: Steel.paper,
               ),
               
               const SizedBox(height: 32),
@@ -49,7 +54,7 @@ class WelcomeScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.grey,
+                  color: Steel.muted,
                   height: 1.5,
                 ),
               ),
@@ -95,6 +100,9 @@ class WelcomeScreen extends StatelessWidget {
             ],
           ),
         ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -106,12 +114,12 @@ class WelcomeScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.blue.withOpacity(0.1),
+            color: Steel.paper.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
             icon,
-            color: Colors.blue,
+            color: Steel.paper,
             size: 28,
           ),
         ),
@@ -132,7 +140,7 @@ class WelcomeScreen extends StatelessWidget {
                 description,
                 style: const TextStyle(
                   fontSize: 14,
-                  color: Colors.grey,
+                  color: Steel.muted,
                 ),
               ),
             ],

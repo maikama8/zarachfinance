@@ -3,6 +3,7 @@ import 'package:zaracfinance/services/payment_service.dart';
 import 'package:zaracfinance/services/payment_api_service.dart';
 import 'package:zaracfinance/services/database_helper.dart';
 import 'package:zaracfinance/services/exceptions/api_exceptions.dart';
+import 'package:zaracfinance/widgets/steel_theme.dart';
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({Key? key}) : super(key: key);
@@ -123,7 +124,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.check_circle, color: Colors.green, size: 32),
+            Icon(Icons.check_circle, color: Steel.ok, size: 32),
             SizedBox(width: 12),
             Text('Payment Successful'),
           ],
@@ -166,7 +167,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.pending, color: Colors.orange, size: 32),
+            Icon(Icons.pending, color: Steel.paper, size: 32),
             SizedBox(width: 12),
             Text('Payment Pending'),
           ],
@@ -200,7 +201,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.error, color: Colors.red, size: 32),
+            Icon(Icons.error, color: Steel.error, size: 32),
             SizedBox(width: 12),
             Text('Payment Failed'),
           ],
@@ -229,59 +230,81 @@ class _PaymentScreenState extends State<PaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Steel.ink,
       appBar: AppBar(
-        title: const Text('Make Payment'),
+        title: const Text('COLLECT'),
         elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Balance Card
-            Card(
-              elevation: 4,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Remaining Balance',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.grey,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '₦${_remainingBalance.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
-                      ),
-                    ),
-                  ],
-                ),
+            const Text(
+              'COUNTER · CASH IN',
+              style: TextStyle(
+                fontFamily: Steel.fontFamily,
+                color: Steel.muted,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.4,
               ),
             ),
-            const SizedBox(height: 24),
-
-            // Amount Input
+            const SizedBox(height: 6),
+            const Text(
+              'Collect payment',
+              style: TextStyle(
+                fontFamily: Steel.fontFamily,
+                color: Steel.text,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 14),
+            SteelPriceTag(
+              device: 'THIS HANDSET',
+              kind: 'BALANCE',
+              balance: _remainingBalance,
+              leftNote: _nextPaymentAmount > 0
+                  ? 'NEXT ${Steel.money(_nextPaymentAmount)}'
+                  : 'NO INSTALMENT SET',
+              rightNote: 'AMOUNT DUE',
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'AMOUNT COLLECTED (NGN)',
+              style: TextStyle(
+                fontFamily: Steel.fontFamily,
+                color: Steel.muted,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: 6),
             TextField(
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: const TextStyle(
+                fontFamily: Steel.fontFamily,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: Steel.text,
+              ),
               decoration: InputDecoration(
-                labelText: 'Payment Amount',
-                prefixText: '₦',
-                border: const OutlineInputBorder(),
+                prefixText: 'NGN ',
+                prefixStyle: const TextStyle(
+                  fontFamily: Steel.fontFamily,
+                  color: Steel.muted,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
                 helperText: _nextPaymentAmount > 0
-                    ? 'Next payment: ₦${_nextPaymentAmount.toStringAsFixed(2)}'
+                    ? 'Next payment: ${Steel.money(_nextPaymentAmount)}'
                     : null,
                 suffixIcon: _nextPaymentAmount > 0
                     ? IconButton(
-                        icon: const Icon(Icons.refresh),
+                        icon: const Icon(Icons.refresh, color: Steel.paper),
                         onPressed: () {
                           _amountController.text = _nextPaymentAmount.toStringAsFixed(2);
                         },
@@ -290,65 +313,106 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     : null,
               ),
             ),
-            const SizedBox(height: 24),
-
-            // Payment Method Selection
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (_nextPaymentAmount > 0)
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _isProcessing
+                          ? null
+                          : () {
+                              _amountController.text =
+                                  _nextPaymentAmount.toStringAsFixed(2);
+                            },
+                      child: Text('INSTALMENT · ${Steel.amount(_nextPaymentAmount)}'),
+                    ),
+                  ),
+                if (_nextPaymentAmount > 0 && _remainingBalance > 0)
+                  const SizedBox(width: 8),
+                if (_remainingBalance > 0)
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _isProcessing
+                          ? null
+                          : () {
+                              _amountController.text =
+                                  _remainingBalance.toStringAsFixed(2);
+                            },
+                      child: Text('CLEAR · ${Steel.amount(_remainingBalance)}'),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
             const Text(
-              'Payment Method',
+              'PAYMENT METHOD',
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontFamily: Steel.fontFamily,
+                color: Steel.muted,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.3,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             ..._paymentMethods.map((method) {
-              return RadioListTile<String>(
-                title: Text(method['label']!),
-                value: method['value']!,
-                groupValue: _selectedMethod,
-                onChanged: _isProcessing
-                    ? null
-                    : (value) {
-                        setState(() {
-                          _selectedMethod = value!;
-                        });
-                      },
-                contentPadding: EdgeInsets.zero,
+              final selected = _selectedMethod == method['value'];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Material(
+                  color: selected ? Steel.paper : Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(3),
+                    side: BorderSide(color: selected ? Steel.paper : Steel.line),
+                  ),
+                  child: RadioListTile<String>(
+                    title: Text(
+                      method['label']!,
+                      style: TextStyle(
+                        fontFamily: Steel.fontFamily,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                        color: selected ? Steel.onPaper : Steel.text,
+                      ),
+                    ),
+                    value: method['value']!,
+                    groupValue: _selectedMethod,
+                    activeColor: Steel.onPaper,
+                    onChanged: _isProcessing
+                        ? null
+                        : (value) {
+                            setState(() {
+                              _selectedMethod = value!;
+                            });
+                          },
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
               );
-            }).toList(),
-            const SizedBox(height: 32),
-
-            // Make Payment Button
+            }),
+            const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _isProcessing ? null : _processPayment,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                textStyle: const TextStyle(fontSize: 18),
-              ),
               child: _isProcessing
                   ? const SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor: AlwaysStoppedAnimation<Color>(Steel.onPaper),
                       ),
                     )
-                  : const Text('Make Payment'),
+                  : const Text('RECORD PAYMENT'),
             ),
-            const SizedBox(height: 16),
-
-            // View History Button
+            const SizedBox(height: 10),
             OutlinedButton(
               onPressed: _isProcessing
                   ? null
                   : () {
                       Navigator.pushNamed(context, '/payment-history');
                     },
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-              child: const Text('View Payment History'),
+              child: const Text('VIEW PAYMENT HISTORY'),
             ),
           ],
         ),

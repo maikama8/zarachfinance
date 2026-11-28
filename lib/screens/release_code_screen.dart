@@ -4,6 +4,7 @@ import 'package:zaracfinance/services/payment_service.dart';
 import 'package:zaracfinance/services/payment_api_service.dart';
 import 'package:zaracfinance/services/exceptions/api_exceptions.dart';
 import 'package:zaracfinance/services/device_release_service.dart';
+import 'package:zaracfinance/widgets/steel_theme.dart';
 
 /// Screen for entering and validating release code after full payment
 class ReleaseCodeScreen extends StatefulWidget {
@@ -107,63 +108,51 @@ class _ReleaseCodeScreenState extends State<ReleaseCodeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Steel.ink,
       appBar: AppBar(
-        title: const Text('Enter Release Code'),
+        title: const Text('RELEASE CODE'),
         elevation: 0,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 20),
-                
-                // Icon
-                Icon(
-                  Icons.lock_open,
-                  size: 80,
-                  color: Theme.of(context).primaryColor,
+                const SteelLockBand(
+                  open: true,
+                  state: 'ENTER CODE',
+                  chip: '12 CHARACTERS',
+                  note: 'The code is accepted only after the balance has been cleared.',
                 ),
-                
-                const SizedBox(height: 24),
-                
-                // Title
-                Text(
-                  'Release Your Device',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                const SizedBox(height: 18),
+                const Text(
+                  'Release your device',
+                  style: TextStyle(
+                    fontFamily: Steel.fontFamily,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: Steel.text,
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                
-                const SizedBox(height: 12),
-                
-                // Description
-                Text(
-                  'Congratulations on completing your payments! Enter the release code provided to you to unlock all device restrictions.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                const SizedBox(height: 8),
+                const Text(
+                  'Enter the release code from the shop to lift the remaining device restrictions.',
+                  style: TextStyle(
+                    fontFamily: Steel.fontFamily,
+                    color: Steel.muted,
+                    height: 1.45,
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                
-                const SizedBox(height: 32),
-                
-                // Release code input field
+                const SizedBox(height: 18),
                 TextFormField(
                   controller: _codeController,
-                  decoration: InputDecoration(
-                    labelText: 'Release Code',
-                    hintText: 'Enter 12-character code',
-                    prefixIcon: const Icon(Icons.vpn_key),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey[50],
+                  decoration: const InputDecoration(
+                    labelText: 'RELEASE CODE',
+                    hintText: '— — — — — —',
+                    prefixIcon: Icon(Icons.lock_outline, color: Steel.dim),
                     errorMaxLines: 2,
                   ),
                   textCapitalization: TextCapitalization.characters,
@@ -174,9 +163,11 @@ class _ReleaseCodeScreenState extends State<ReleaseCodeScreen> {
                   validator: _validateCodeFormat,
                   enabled: !_isLoading,
                   style: const TextStyle(
+                    fontFamily: Steel.fontFamily,
                     fontSize: 18,
                     letterSpacing: 2,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w700,
+                    color: Steel.text,
                   ),
                 ),
                 
@@ -187,20 +178,21 @@ class _ReleaseCodeScreenState extends State<ReleaseCodeScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.red[50],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.red[200]!),
+                      color: Steel.error.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(3),
+                      border: Border.all(color: Steel.error),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.error_outline, color: Colors.red[700]),
+                        const Icon(Icons.error_outline, color: Steel.error),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             _errorMessage!,
-                            style: TextStyle(
-                              color: Colors.red[700],
-                              fontSize: 14,
+                            style: const TextStyle(
+                              fontFamily: Steel.fontFamily,
+                              color: Steel.error,
+                              fontSize: 13,
                             ),
                           ),
                         ),
@@ -213,29 +205,16 @@ class _ReleaseCodeScreenState extends State<ReleaseCodeScreen> {
                 // Submit button
                 ElevatedButton(
                   onPressed: _isLoading ? null : _submitReleaseCode,
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 2,
-                  ),
                   child: _isLoading
                       ? const SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(Steel.onPaper),
                           ),
                         )
-                      : const Text(
-                          'Validate Code',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                      : const Text('VALIDATE CODE'),
                 ),
                 
                 const SizedBox(height: 16),
@@ -244,34 +223,39 @@ class _ReleaseCodeScreenState extends State<ReleaseCodeScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.blue[50],
-                    borderRadius: BorderRadius.circular(8),
+                    color: Steel.panel,
+                    borderRadius: BorderRadius.circular(3),
+                    border: Border.all(color: Steel.line),
                   ),
-                  child: Column(
+                  child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.info_outline, color: Colors.blue[700], size: 20),
-                          const SizedBox(width: 8),
+                          Icon(Icons.info_outline, color: Steel.paper, size: 18),
+                          SizedBox(width: 8),
                           Text(
-                            'Important Information',
+                            'BEFORE YOU ENTER IT',
                             style: TextStyle(
-                              color: Colors.blue[700],
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
+                              fontFamily: Steel.fontFamily,
+                              color: Steel.paper,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                              letterSpacing: 1.1,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Text(
-                        '• Release codes are provided after full payment\n'
-                        '• Codes are valid for 7 days\n'
-                        '• Contact support if you haven\'t received your code',
+                        'Release codes are provided after full payment.\n'
+                        'Codes are valid for 7 days.\n'
+                        'Contact support if you have not received your code.',
                         style: TextStyle(
-                          color: Colors.blue[700],
+                          fontFamily: Steel.fontFamily,
+                          color: Steel.muted,
                           fontSize: 13,
+                          height: 1.45,
                         ),
                       ),
                     ],
@@ -344,7 +328,7 @@ class _DeviceReleaseSuccessScreenState extends State<DeviceReleaseSuccessScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to open settings: ${e.toString()}'),
-            backgroundColor: Colors.red,
+            backgroundColor: Steel.error,
           ),
         );
       }
@@ -380,6 +364,7 @@ class _DeviceReleaseSuccessScreenState extends State<DeviceReleaseSuccessScreen>
     return WillPopScope(
       onWillPop: () async => false, // Prevent back navigation
       child: Scaffold(
+        backgroundColor: Steel.ink,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -391,16 +376,16 @@ class _DeviceReleaseSuccessScreenState extends State<DeviceReleaseSuccessScreen>
                 if (_isProcessing)
                   const CircularProgressIndicator()
                 else if (_releaseCompleted)
-                  Icon(
+                  const Icon(
                     Icons.check_circle,
-                    size: 100,
-                    color: Colors.green[600],
+                    size: 88,
+                    color: Steel.ok,
                   )
                 else if (_errorMessage != null)
-                  Icon(
+                  const Icon(
                     Icons.error_outline,
-                    size: 100,
-                    color: Colors.red[600],
+                    size: 88,
+                    color: Steel.error,
                   ),
                 
                 const SizedBox(height: 24),
@@ -412,13 +397,11 @@ class _DeviceReleaseSuccessScreenState extends State<DeviceReleaseSuccessScreen>
                       : _releaseCompleted
                           ? 'Device Released!'
                           : 'Release Failed',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: _isProcessing
-                        ? Colors.blue[700]
-                        : _releaseCompleted
-                            ? Colors.green[700]
-                            : Colors.red[700],
+                  style: const TextStyle(
+                    fontFamily: Steel.fontFamily,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 26,
+                    color: Steel.text,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -430,8 +413,10 @@ class _DeviceReleaseSuccessScreenState extends State<DeviceReleaseSuccessScreen>
                   _isProcessing
                       ? 'Please wait while we remove all restrictions...'
                       : _errorMessage ?? widget.message,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey[700],
+                  style: const TextStyle(
+                    fontFamily: Steel.fontFamily,
+                    color: Steel.muted,
+                    height: 1.45,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -443,9 +428,9 @@ class _DeviceReleaseSuccessScreenState extends State<DeviceReleaseSuccessScreen>
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.grey[100],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey[300]!),
+                      color: Steel.panel,
+                      borderRadius: BorderRadius.circular(3),
+                      border: Border.all(color: Steel.line),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,35 +457,39 @@ class _DeviceReleaseSuccessScreenState extends State<DeviceReleaseSuccessScreen>
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.blue[50],
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.blue[200]!),
+                      color: Steel.steel,
+                      borderRadius: BorderRadius.circular(3),
+                      border: Border.all(color: Steel.line),
                     ),
-                    child: Column(
+                    child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.info_outline, color: Colors.blue[700]),
-                            const SizedBox(width: 8),
+                            Icon(Icons.info_outline, color: Steel.paper),
+                            SizedBox(width: 8),
                             Text(
-                              'Next Steps',
+                              'NEXT STEPS',
                               style: TextStyle(
-                                color: Colors.blue[700],
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                                fontFamily: Steel.fontFamily,
+                                color: Steel.paper,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
+                                fontSize: 12,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         Text(
                           '1. Deactivate device admin\n'
                           '2. Uninstall this app\n'
-                          '3. Your device is now fully yours!',
+                          '3. Your device is now fully yours.',
                           style: TextStyle(
-                            color: Colors.blue[700],
+                            fontFamily: Steel.fontFamily,
+                            color: Steel.text,
                             fontSize: 14,
+                            height: 1.45,
                           ),
                         ),
                       ],
@@ -515,35 +504,17 @@ class _DeviceReleaseSuccessScreenState extends State<DeviceReleaseSuccessScreen>
                     onPressed: _openAdminSettings,
                     icon: const Icon(Icons.admin_panel_settings),
                     label: const Text('Deactivate Device Admin'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: _showUninstallInstructions,
                     icon: const Icon(Icons.help_outline),
-                    label: const Text('How to Uninstall'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                    label: const Text('HOW TO UNINSTALL'),
                   ),
                 ] else if (_errorMessage != null) ...[
                   ElevatedButton(
                     onPressed: _performDeviceRelease,
-                    child: const Text('Retry'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                    child: const Text('RETRY'),
                   ),
                 ],
               ],

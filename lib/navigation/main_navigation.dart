@@ -52,6 +52,8 @@ class _MainNavigationState extends State<MainNavigation> {
         children: _screens,
       ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: const Color(0xFF1D2017),
+        indicatorColor: const Color(0xFFE9FF45),
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
           setState(() {

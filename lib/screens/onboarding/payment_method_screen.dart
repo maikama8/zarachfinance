@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/steel_theme.dart';
 
 /// Screen for setting up payment method preferences
 class PaymentMethodScreen extends StatefulWidget {
@@ -65,7 +66,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               const Icon(
                 Icons.payment,
                 size: 80,
-                color: Colors.blue,
+                color: Steel.paper,
               ),
               
               const SizedBox(height: 32),
@@ -88,7 +89,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.grey,
+                  color: Steel.muted,
                 ),
               ),
               
@@ -115,12 +116,12 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             border: Border.all(
-                              color: isSelected ? Colors.blue : Colors.grey.shade300,
+                              color: isSelected ? Steel.paper : Steel.line,
                               width: isSelected ? 2 : 1,
                             ),
                             borderRadius: BorderRadius.circular(12),
                             color: isSelected
-                                ? Colors.blue.withOpacity(0.05)
+                                ? Steel.paper.withValues(alpha: 0.08)
                                 : Colors.transparent,
                           ),
                           child: Row(
@@ -130,13 +131,13 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? Colors.blue.withOpacity(0.2)
-                                      : Colors.grey.withOpacity(0.1),
+                                      ? Steel.paper.withValues(alpha: 0.2)
+                                      : Steel.muted.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Icon(
                                   method['icon'],
-                                  color: isSelected ? Colors.blue : Colors.grey,
+                                  color: isSelected ? Steel.paper : Steel.muted,
                                   size: 28,
                                 ),
                               ),
@@ -153,7 +154,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
-                                        color: isSelected ? Colors.blue : Colors.black,
+                                        color: isSelected ? Steel.paper : Steel.text,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -161,7 +162,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                                       method['description'],
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: Colors.grey.shade600,
+                                        color: Steel.muted,
                                       ),
                                     ),
                                   ],
@@ -173,7 +174,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                                 isSelected
                                     ? Icons.radio_button_checked
                                     : Icons.radio_button_unchecked,
-                                color: isSelected ? Colors.blue : Colors.grey,
+                                color: isSelected ? Steel.paper : Steel.muted,
                               ),
                             ],
                           ),
@@ -204,7 +205,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.grey,
+                  color: Steel.muted,
                   fontStyle: FontStyle.italic,
                 ),
               ),

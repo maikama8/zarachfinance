@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zaracfinance/services/location_tracker.dart';
+import '../../widgets/steel_theme.dart';
 
 /// Screen for requesting location permission during onboarding
 class LocationPermissionScreen extends StatefulWidget {
@@ -93,7 +94,7 @@ class _LocationPermissionScreenState extends State<LocationPermissionScreen> {
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   backgroundColor: Theme.of(context).primaryColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: Steel.onPaper,
                 ),
                 child: _isRequesting
                     ? const SizedBox(
@@ -102,7 +103,7 @@ class _LocationPermissionScreenState extends State<LocationPermissionScreen> {
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
+                              AlwaysStoppedAnimation<Color>(Steel.onPaper),
                         ),
                       )
                     : const Text(
@@ -160,7 +161,7 @@ class _LocationPermissionScreenState extends State<LocationPermissionScreen> {
                 description,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.grey[600],
+                  color: Steel.muted,
                 ),
               ),
             ],
@@ -209,7 +210,7 @@ class _LocationPermissionScreenState extends State<LocationPermissionScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Location permission granted'),
-        backgroundColor: Colors.green,
+        backgroundColor: Steel.ok,
         duration: Duration(seconds: 2),
       ),
     );
@@ -219,7 +220,7 @@ class _LocationPermissionScreenState extends State<LocationPermissionScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: Steel.error,
         duration: const Duration(seconds: 3),
       ),
     );

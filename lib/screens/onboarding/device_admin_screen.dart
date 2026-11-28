@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../platform_channels/device_admin_channel.dart';
 import 'dart:developer' as developer;
+import '../../widgets/steel_theme.dart';
 
 /// Screen for requesting and activating device administrator privileges
 class DeviceAdminScreen extends StatefulWidget {
@@ -89,7 +90,7 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.check_circle, color: Colors.green, size: 32),
+            Icon(Icons.check_circle, color: Steel.ok, size: 32),
             SizedBox(width: 12),
             Text('Success'),
           ],
@@ -116,7 +117,7 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.error, color: Colors.red, size: 32),
+            Icon(Icons.error, color: Steel.error, size: 32),
             SizedBox(width: 12),
             Text('Error'),
           ],
@@ -160,7 +161,7 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
                     const Icon(
                       Icons.security,
                       size: 80,
-                      color: Colors.blue,
+                      color: Steel.paper,
                     ),
                     
                     const SizedBox(height: 32),
@@ -183,7 +184,7 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.grey,
+                        color: Steel.muted,
                       ),
                     ),
                     
@@ -219,19 +220,19 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.green.withOpacity(0.1),
+                          color: Steel.ok.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.green),
+                          border: Border.all(color: Steel.ok),
                         ),
                         child: const Row(
                           children: [
-                            Icon(Icons.check_circle, color: Colors.green),
+                            Icon(Icons.check_circle, color: Steel.ok),
                             SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 'Device administrator is active',
                                 style: TextStyle(
-                                  color: Colors.green,
+                                  color: Steel.ok,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -257,7 +258,7 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor: AlwaysStoppedAnimation<Color>(Steel.onPaper),
                               ),
                             )
                           : Text(_isAdminActive ? 'Continue' : 'Activate'),
@@ -272,7 +273,7 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey,
+                        color: Steel.muted,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -290,12 +291,12 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.blue.withOpacity(0.1),
+            color: Steel.paper.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             icon,
-            color: Colors.blue,
+            color: Steel.paper,
             size: 24,
           ),
         ),
@@ -316,7 +317,7 @@ class _DeviceAdminScreenState extends State<DeviceAdminScreen> {
                 description,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Colors.grey,
+                  color: Steel.muted,
                 ),
               ),
             ],

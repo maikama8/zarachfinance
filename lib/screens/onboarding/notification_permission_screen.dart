@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:io' show Platform;
+import '../../widgets/steel_theme.dart';
 
 /// Screen for requesting notification permission during onboarding (Android 13+)
 class NotificationPermissionScreen extends StatefulWidget {
@@ -125,19 +126,19 @@ class _NotificationPermissionScreenState
                   padding: const EdgeInsets.all(16),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Steel.ok.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green),
+                    border: Border.all(color: Steel.ok),
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.check_circle, color: Colors.green),
+                      Icon(Icons.check_circle, color: Steel.ok),
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Notifications are enabled',
                           style: TextStyle(
-                            color: Colors.green,
+                            color: Steel.ok,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -154,7 +155,7 @@ class _NotificationPermissionScreenState
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   backgroundColor: Theme.of(context).primaryColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: Steel.onPaper,
                 ),
                 child: _isRequesting
                     ? const SizedBox(
@@ -163,7 +164,7 @@ class _NotificationPermissionScreenState
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
+                              AlwaysStoppedAnimation<Color>(Steel.onPaper),
                         ),
                       )
                     : Text(
@@ -224,7 +225,7 @@ class _NotificationPermissionScreenState
                 description,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.grey[600],
+                  color: Steel.muted,
                 ),
               ),
             ],
@@ -279,7 +280,7 @@ class _NotificationPermissionScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Notification permission granted'),
-        backgroundColor: Colors.green,
+        backgroundColor: Steel.ok,
         duration: Duration(seconds: 2),
       ),
     );
@@ -289,7 +290,7 @@ class _NotificationPermissionScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: Steel.error,
         duration: const Duration(seconds: 3),
       ),
     );

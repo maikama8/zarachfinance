@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'lock_screen.dart';
 import 'payment_screen.dart';
+import '../widgets/steel_theme.dart';
 
 /// Safe mode screen - basic lock/unlock functionality only
 /// Shown when app crashes repeatedly to prevent crash loops
@@ -18,8 +19,7 @@ class SafeModeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Safe Mode'),
-        backgroundColor: Colors.orange,
+        title: const Text('SAFE MODE'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -30,7 +30,7 @@ class SafeModeScreen extends StatelessWidget {
             const Icon(
               Icons.warning_amber_rounded,
               size: 80,
-              color: Colors.orange,
+              color: Steel.paper,
             ),
             const SizedBox(height: 24),
             const Text(
@@ -55,7 +55,7 @@ class SafeModeScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.red,
+                  color: Steel.error,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -73,8 +73,8 @@ class SafeModeScreen extends StatelessWidget {
                 label: const Text('Make Payment to Unlock'),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.all(16),
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
+                  backgroundColor: Steel.paper,
+                  foregroundColor: Steel.onPaper,
                 ),
               ),
             ] else ...[
@@ -83,7 +83,7 @@ class SafeModeScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.green,
+                  color: Steel.ok,
                 ),
                 textAlign: TextAlign.center,
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import '../../widgets/steel_theme.dart';
 
 /// Screen for displaying and accepting terms of service and privacy policy
 class TermsScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _TermsScreenState extends State<TermsScreen> {
               const Icon(
                 Icons.description,
                 size: 80,
-                color: Colors.blue,
+                color: Steel.paper,
               ),
               
               const SizedBox(height: 32),
@@ -65,7 +66,7 @@ class _TermsScreenState extends State<TermsScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.grey,
+                  color: Steel.muted,
                 ),
               ),
               
@@ -151,14 +152,14 @@ class _TermsScreenState extends State<TermsScreen> {
                   text: TextSpan(
                     style: const TextStyle(
                       fontSize: 14,
-                      color: Colors.black87,
+                      color: Steel.text,
                     ),
                     children: [
                       const TextSpan(text: 'I accept the '),
                       TextSpan(
                         text: 'Terms of Service',
                         style: const TextStyle(
-                          color: Colors.blue,
+                          color: Steel.paper,
                           decoration: TextDecoration.underline,
                         ),
                         recognizer: TapGestureRecognizer()
@@ -182,14 +183,14 @@ class _TermsScreenState extends State<TermsScreen> {
                   text: TextSpan(
                     style: const TextStyle(
                       fontSize: 14,
-                      color: Colors.black87,
+                      color: Steel.text,
                     ),
                     children: [
                       const TextSpan(text: 'I accept the '),
                       TextSpan(
                         text: 'Privacy Policy',
                         style: const TextStyle(
-                          color: Colors.blue,
+                          color: Steel.paper,
                           decoration: TextDecoration.underline,
                         ),
                         recognizer: TapGestureRecognizer()
@@ -220,7 +221,7 @@ class _TermsScreenState extends State<TermsScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.grey,
+                  color: Steel.muted,
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -247,7 +248,7 @@ class _TermsScreenState extends State<TermsScreen> {
           content,
           style: const TextStyle(
             fontSize: 14,
-            color: Colors.black87,
+            color: Steel.text,
             height: 1.5,
           ),
         ),

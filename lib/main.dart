@@ -8,6 +8,7 @@ import 'services/crash_reporting_service.dart';
 import 'screens/lock_screen.dart';
 import 'screens/safe_mode_screen.dart';
 import 'navigation/main_navigation.dart';
+import 'widgets/steel_theme.dart';
 import 'dart:developer' as developer;
 
 void main() async {
@@ -22,6 +23,13 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+    systemNavigationBarColor: Steel.ink,
+    systemNavigationBarIconBrightness: Brightness.light,
+  ));
   
   // Run app with error handling
   runZonedGuarded(() {
@@ -191,10 +199,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'Device Admin Finance',
       navigatorKey: navigatorKey,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
+      theme: Steel.theme(),
       // Show loading or initial route based on lock state
       home: _isLoading
           ? const Scaffold(

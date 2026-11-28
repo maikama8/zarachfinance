@@ -6,6 +6,7 @@ import 'terms_screen.dart';
 import 'location_permission_screen.dart';
 import 'notification_permission_screen.dart';
 import 'dart:developer' as developer;
+import '../../widgets/steel_theme.dart';
 
 /// Onboarding flow coordinator that manages the sequence of onboarding screens
 class OnboardingFlow extends StatefulWidget {
@@ -77,8 +78,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                     Expanded(
                       child: LinearProgressIndicator(
                         value: (_currentPage) / 5,
-                        backgroundColor: Colors.grey.shade200,
-                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+                        backgroundColor: Steel.steel,
+                        color: Steel.paper,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -86,7 +87,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                       '$_currentPage/5',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: Steel.muted,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

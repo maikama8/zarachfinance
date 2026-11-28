@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../services/database_helper.dart';
-import '../services/payment_service.dart';
 import '../models/payment_schedule.dart';
-import '../models/payment_history.dart';
+import '../platform_channels/device_identifier_channel.dart';
+import '../widgets/steel_theme.dart';
 import 'payment_screen.dart';
 import 'payment_schedule_screen.dart';
+import 'release_code_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,11 +17,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final DatabaseHelper _db = DatabaseHelper();
-  final PaymentService _paymentService = PaymentService();
-  
+
   PaymentSchedule? _nextPayment;
   double _remainingBalance = 0.0;
   String _deviceStatus = 'Active';
+  String _customerName = '';
+  String _deviceLabel = '';
+  int _instalmentsLeft = 0;
+  String _releaseCode = '';
   List<String> _recentNotifications = [];
   bool _isLoading = true;
 
@@ -33,21 +36,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadDashboardData() async {
     setState(() => _isLoading = true);
-    
+
     try {
-      // Get next payment
       final upcomingPayments = await _db.getUpcomingPayments();
       if (upcomingPayments.isNotEmpty) {
         _nextPayment = upcomingPayments.first;
+      } else {
+        _nextPayment = null;
       }
-      
-      // Calculate remaining balance
+
       final allSchedules = await _db.getAllPaymentSchedules();
       _remainingBalance = allSchedules
           .where((s) => s.status != PaymentStatus.paid)
           .fold(0.0, (sum, s) => sum + s.amount);
-      
-      // Determine device status
+      _instalmentsLeft =
+          allSchedules.where((s) => s.status != PaymentStatus.paid).length;
+
       final isLocked = await _db.getLockState();
       if (isLocked) {
         _deviceStatus = 'Locked';
@@ -56,8 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
       } else {
         _deviceStatus = 'Active';
       }
-      
-      // Get recent notifications (mock for now)
+
+      await _loadIdentity();
+
       _recentNotifications = [
         'Payment reminder: Due in 3 days',
         'Payment received successfully',
@@ -69,6 +74,72 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _loadIdentity() async {
+    _customerName = '';
+    _deviceLabel = '';
+    _releaseCode = '';
+    try {
+      final info = await DeviceIdentifierChannel().getDeviceInfo();
+      final brand = (info['manufacturer'] ?? info['brand'] ?? '').trim();
+      final model = (info['model'] ?? '').trim();
+      final label = [brand, model].where((part) => part.isNotEmpty).join(' ');
+      if (label.isNotEmpty) _deviceLabel = label;
+    } catch (_) {}
+
+    const nameKeys = [
+      'backend_customerName',
+      'backend_customer_name',
+      'backend_name',
+      'backend_fullName',
+      'backend_full_name',
+      'customer_name',
+      'customerName',
+    ];
+    for (final key in nameKeys) {
+      final cfg = await _db.getDeviceConfig(key);
+      final value = cfg?.value.trim() ?? '';
+      if (value.isNotEmpty && value.toLowerCase() != 'null') {
+        _customerName = value;
+        break;
+      }
+    }
+
+    if (_remainingBalance == 0.0) {
+      const codeKeys = [
+        'release_code',
+        'backend_releaseCode',
+        'backend_release_code',
+      ];
+      for (final key in codeKeys) {
+        final cfg = await _db.getDeviceConfig(key);
+        final value = cfg?.value.trim() ?? '';
+        if (value.isNotEmpty && value.toLowerCase() != 'null') {
+          _releaseCode = value;
+          break;
+        }
+      }
+    }
+  }
+
+  String get _initials {
+    final source = _customerName.trim();
+    if (source.isEmpty) return '—';
+    final parts = source.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
+  }
+
+  String get _dueNote {
+    if (_nextPayment == null) return 'NO DUE DATE';
+    final days = _nextPayment!.dueDate.difference(DateTime.now()).inDays;
+    if (days < 0) return 'OVERDUE';
+    if (days == 0) return 'DUE TODAY';
+    if (days == 1) return 'DUE IN 1 DAY';
+    return 'DUE IN $days DAYS';
+  }
+
+  bool get _balanceCleared => _remainingBalance == 0.0;
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -77,74 +148,254 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    final locked = _deviceStatus == 'Locked';
+    final open = _deviceStatus == 'Paid Off';
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dashboard'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
-      body: RefreshIndicator(
-        onRefresh: _loadDashboardData,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildDeviceStatusCard(),
-              const SizedBox(height: 16),
-              _buildPaymentStatusCard(),
-              const SizedBox(height: 16),
-              _buildQuickActions(),
-              const SizedBox(height: 16),
-              _buildRecentNotifications(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDeviceStatusCard() {
-    Color statusColor;
-    IconData statusIcon;
-    
-    switch (_deviceStatus) {
-      case 'Locked':
-        statusColor = Colors.red;
-        statusIcon = Icons.lock;
-        break;
-      case 'Paid Off':
-        statusColor = Colors.green;
-        statusIcon = Icons.check_circle;
-        break;
-      default:
-        statusColor = Colors.blue;
-        statusIcon = Icons.phone_android;
-    }
-
-    return Card(
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
+      backgroundColor: Steel.ink,
+      body: SafeArea(
+        child: Column(
           children: [
-            Icon(statusIcon, size: 48, color: statusColor),
-            const SizedBox(width: 16),
+            const SteelCounterBar(mark: 'HANDSET'),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Device Status',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _deviceStatus,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: statusColor,
-                      fontWeight: FontWeight.bold,
+              child: RefreshIndicator(
+                color: Steel.paper,
+                backgroundColor: Steel.panel,
+                onRefresh: _loadDashboardData,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(2),
+                            border: Border.all(color: Steel.line),
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFF25291F), Color(0xFF1A1D15)],
+                            ),
+                          ),
+                          child: Text(
+                            _initials,
+                            style: const TextStyle(
+                              fontFamily: Steel.fontFamily,
+                              color: Steel.paper,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'CUSTOMER',
+                                style: TextStyle(
+                                  fontFamily: Steel.fontFamily,
+                                  color: Steel.muted,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 1.6,
+                                ),
+                              ),
+                              Text(
+                                _customerName.isEmpty ? 'Not on file' : _customerName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: Steel.fontFamily,
+                                  color: Steel.text,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 16),
+                    SteelPriceTag(
+                      device: _deviceLabel.isEmpty
+                          ? 'THIS HANDSET'
+                          : _deviceLabel.toUpperCase(),
+                      balance: _remainingBalance,
+                      leftNote: _instalmentsLeft == 1
+                          ? '1 INSTALMENT LEFT'
+                          : '$_instalmentsLeft INSTALMENTS LEFT',
+                      rightNote: _dueNote,
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      decoration: const BoxDecoration(
+                        border: Border.symmetric(
+                          horizontal: BorderSide(color: Steel.line),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          SteelReceiptRow(
+                            label: 'NEXT PAYMENT',
+                            value: _nextPayment == null
+                                ? 'NONE'
+                                : Steel.money(_nextPayment!.amount),
+                          ),
+                          SteelReceiptRow(
+                            label: 'DUE',
+                            value: _nextPayment == null
+                                ? '—'
+                                : DateFormat('dd MMM yyyy')
+                                    .format(_nextPayment!.dueDate)
+                                    .toUpperCase(),
+                            valueColor: Steel.paper,
+                          ),
+                          SteelReceiptRow(
+                            label: 'DEVICE',
+                            value: _deviceStatus.toUpperCase(),
+                            valueColor: open
+                                ? Steel.ok
+                                : locked
+                                    ? Steel.paper
+                                    : Steel.text,
+                            mark: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SteelLockBand(
+                      open: open && !locked,
+                      state: locked
+                          ? 'DEVICE LOCKED'
+                          : open
+                              ? 'DEVICE OPEN'
+                              : 'DEVICE ACTIVE',
+                      chip: _balanceCleared ? 'BALANCE CLEAR' : 'NO RELEASE',
+                      note: locked
+                          ? 'This handset stays locked until the balance reaches zero.'
+                          : open
+                              ? 'Balance is clear. Restrictions can be released with the shop code.'
+                              : 'Payments are current. The handset stays on the finance plan.',
+                    ),
+                    const SizedBox(height: 14),
+                    SteelReleaseBlock(
+                      cleared: _balanceCleared,
+                      code: _releaseCode,
+                    ),
+                    if (_balanceCleared) ...[
+                      const SizedBox(height: 10),
+                      OutlinedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ReleaseCodeScreen(),
+                            ),
+                          ).then((_) => _loadDashboardData());
+                        },
+                        child: const Text('ENTER RELEASE CODE'),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: _showContactSupport,
+                        child: const Text('CONTACT SUPPORT'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'NOTICES',
+                      style: TextStyle(
+                        fontFamily: Steel.fontFamily,
+                        color: Steel.muted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (_recentNotifications.isEmpty)
+                      const Text(
+                        'No recent notifications',
+                        style: TextStyle(
+                          fontFamily: Steel.fontFamily,
+                          color: Steel.dim,
+                        ),
+                      )
+                    else
+                      ..._recentNotifications.map((notification) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Material(
+                            color: Steel.panel,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(3),
+                              side: const BorderSide(color: Steel.line),
+                            ),
+                            child: ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.notifications_none, color: Steel.paper),
+                              title: Text(
+                                notification,
+                                style: const TextStyle(
+                                  fontFamily: Steel.fontFamily,
+                                  color: Steel.text,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              onTap: () {},
+                            ),
+                          ),
+                        );
+                      }),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: Color(0x24EDF3DB))),
+                color: Color(0xFF14160F),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const PaymentScreen(),
+                          ),
+                        ).then((_) => _loadDashboardData());
+                      },
+                      child: const Text('COLLECT PAYMENT'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const PaymentScheduleScreen(),
+                        ),
+                      );
+                    },
+                    child: const Text('SCHEDULE'),
                   ),
                 ],
               ),
@@ -155,181 +406,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildPaymentStatusCard() {
-    final currencyFormat = NumberFormat.currency(symbol: '\$');
-    
-    return Card(
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Payment Status',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const Divider(),
-            const SizedBox(height: 8),
-            if (_nextPayment != null) ...[
-              _buildInfoRow(
-                'Next Payment Date',
-                DateFormat('MMM dd, yyyy').format(_nextPayment!.dueDate),
-              ),
-              const SizedBox(height: 8),
-              _buildInfoRow(
-                'Next Payment Amount',
-                currencyFormat.format(_nextPayment!.amount),
-              ),
-              const SizedBox(height: 8),
-            ] else ...[
-              const Text('No upcoming payments'),
-              const SizedBox(height: 8),
-            ],
-            _buildInfoRow(
-              'Remaining Balance',
-              currencyFormat.format(_remainingBalance),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        Text(
-          value,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildQuickActions() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Quick Actions',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.payment,
-                label: 'Make Payment',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PaymentScreen(),
-                    ),
-                  ).then((_) => _loadDashboardData());
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.calendar_today,
-                label: 'View Schedule',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PaymentScheduleScreen(),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: _buildActionButton(
-            icon: Icons.support_agent,
-            label: 'Contact Support',
-            onTap: () {
-              _showContactSupport();
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return ElevatedButton(
-      onPressed: onTap,
-      style: ElevatedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 32),
-          const SizedBox(height: 8),
-          Text(label),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentNotifications() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Recent Notifications',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 12),
-        if (_recentNotifications.isEmpty)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Text('No recent notifications'),
-            ),
-          )
-        else
-          ..._recentNotifications.map((notification) {
-            return Card(
-              child: ListTile(
-                leading: const Icon(Icons.notifications),
-                title: Text(notification),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  // Handle notification tap
-                },
-              ),
-            );
-          }).toList(),
-      ],
-    );
-  }
-
   void _showContactSupport() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Contact Support'),
+        title: const Text('Contact support'),
         content: const Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

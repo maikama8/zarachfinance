@@ -1,10 +1,10 @@
-<nav class="navbar navbar-dark bg-dark fixed-top">
+<nav class="navbar navbar-dark counter-nav fixed-top">
     <div class="container-fluid">
         <a class="navbar-brand" href="/dashboard">
-            <i class="bi bi-shield-lock"></i> Zaracfinance Admin
+            <i class="bi bi-shield-lock"></i> ZARAC<span class="brand-slash">/</span>FINANCE
         </a>
         <div class="d-flex align-items-center">
-            <span class="text-white me-3">
+            <span class="me-3">
                 <i class="bi bi-person-circle"></i> <%= user.username %>
             </span>
             <a href="/auth/logout" class="btn btn-outline-light btn-sm">
@@ -13,9 +13,3 @@
         </div>
     </div>
 </nav>
-
-<style>
-body {
-    padding-top: 56px;
-}
-</style>
