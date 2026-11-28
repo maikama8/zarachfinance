@@ -108,7 +108,6 @@ This directory contains comprehensive documentation for the Device Admin App, a 
 - **[Performance Optimization](../PERFORMANCE_OPTIMIZATION.md)** - Performance improvements
 - **[Test Documentation](../test/README.md)** - Testing guides and procedures
 
-
 ## Training Materials
 
 ### Store Staff Training
